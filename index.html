@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduLearn - Online Learning Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .course-card {
+            transition: all 0.3s ease;
+        }
+        .course-card:hover {
+            transform: translateY(-4px);
+        }
+        .hidden { display: none; }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-8">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold">E</span>
+                        </div>
+                        <span class="font-bold text-xl text-gray-900">EduLearn</span>
+                    </div>
+                    <div class="hidden md:flex space-x-6">
+                        <a href="#" onclick="showPage('home')" class="text-gray-700 hover:text-blue-600 transition-colors">Home</a>
+                        <a href="#" onclick="showPage('courses')" class="text-gray-700 hover:text-blue-600 transition-colors">Courses</a>
+                        <a href="#" onclick="showPage('my-courses')" class="text-gray-700 hover:text-blue-600 transition-colors" id="myCoursesLink" style="display:none;">My Courses</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative hidden md:block">
+                        <input type="text" id="searchInput" placeholder="Search courses..." onkeyup="searchCourses()" class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-64">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+                    </div>
+                    <div id="authButtons">
+                        <button onclick="showLoginModal()" class="px-4 py-2 text-gray-700 hover:text-blue-600 transition-colors">Log in</button>
+                        <button onclick="showSignupModal()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">Sign up</button>
+                    </div>
+                    <div id="userProfile" class="flex items-center space-x-3" style="display:none;">
+                        <span id="userName" class="text-gray-700"></span>
+                        <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                            <span id="userInitial" class="text-white font-bold"></span>
+                        </div>
+                        <button onclick="logout()" class="px-3 py-1 text-sm text-red-600 hover:text-red-700 transition-colors">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4 fade-in">
+            <h2 class="text-2xl font-bold mb-6 text-gray-900">Welcome Back</h2>
+            <form onsubmit="login(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                    <input type="email" id="loginEmail" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                    <input type="password" id="loginPassword" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors">Log in</button>
+            </form>
+            <p class="mt-4 text-center text-gray-600">
+                Don't have an account? 
+                <a href="#" onclick="showSignupModal(); closeLoginModal();" class="text-blue-600 hover:text-blue-700">Sign up</a>
+            </p>
+            <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div id="signupModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4 fade-in">
+            <h2 class="text-2xl font-bold mb-6 text-gray-900">Create Account</h2>
+            <form onsubmit="signup(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Name</label>
+                    <input type="text" id="signupName" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                    <input type="email" id="signupEmail" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                    <input type="password" id="signupPassword" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors">Sign up</button>
+            </form>
+            <p class="mt-4 text-center text-gray-600">
+                Already have an account? 
+                <a href="#" onclick="showLoginModal(); closeSignupModal();" class="text-blue-600 hover:text-blue-700">Log in</a>
+            </p>
+            <button onclick="closeSignupModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Home Page -->
+    <div id="homePage" class="page">
+        <!-- Hero Section -->
+        <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+            <div class="container mx-auto px-4 py-16">
+                <div class="max-w-4xl">
+                    <h1 class="text-4xl md:text-6xl font-bold mb-6">
+                        Transform Your Career Through Online Learning
+                    </h1>
+                    <p class="text-xl mb-8 text-blue-100">
+                        Unlock your potential with industry-leading courses. Learn from experts, build real projects, and join a global community of learners advancing their careers.
+                    </p>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <button onclick="showPage('courses')" class="px-6 py-3 bg-white text-blue-600 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                            Explore Courses
+                        </button>
+                        <button onclick="showSignupModal()" class="px-6 py-3 bg-orange-500 text-white rounded-lg font-semibold hover:bg-orange-600 transition-colors">
+                            Start Learning Free
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="container mx-auto px-4 py-12">
+            <div class="grid md:grid-cols-4 gap-8 text-center">
+                <div>
+                    <div class="text-3xl font-bold text-blue-600 mb-2">50+</div>
+                    <div class="text-gray-600">Expert Courses</div>
+                </div>
+                <div>
+                    <div class="text-3xl font-bold text-blue-600 mb-2">500K+</div>
+                    <div class="text-gray-600">Students Enrolled</div>
+                </div>
+                <div>
+                    <div class="text-3xl font-bold text-blue-600 mb-2">4.7</div>
+                    <div class="text-gray-600">Average Rating</div>
+                </div>
+                <div>
+                    <div class="text-3xl font-bold text-blue-600 mb-2">100%</div>
+                    <div class="text-gray-600">Free to Try</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Featured Courses -->
+        <div class="container mx-auto px-4 py-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-8">All Courses</h2>
+            <div id="featuredCourses" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Courses will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Courses Page -->
+    <div id="coursesPage" class="page hidden">
+        <div class="container mx-auto px-4 py-8">
+            <div class="flex justify-between items-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-900">All Courses</h1>
+                <div class="flex items-center space-x-4">
+                    <select id="categoryFilter" onchange="filterCourses()" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">All Categories</option>
+                        <option value="web">Web Development</option>
+                        <option value="data">Data Science</option>
+                        <option value="design">Design</option>
+                        <option value="mobile">Mobile Development</option>
+                    </select>
+                    <select id="sortFilter" onchange="sortCourses()" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="name">Sort by Name</option>
+                        <option value="rating">Sort by Rating</option>
+                        <option value="students">Sort by Students</option>
+                    </select>
+                </div>
+            </div>
+            <div id="allCourses" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Courses will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- My Courses Page -->
+    <div id="myCoursesPage" class="page hidden">
+        <div class="container mx-auto px-4 py-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-8">My Enrolled Courses</h1>
+            <div id="enrolledCourses" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Enrolled courses will be populated by JavaScript -->
+            </div>
+            <div id="noCoursesMessage" class="text-center py-12 hidden">
+                <i data-lucide="book-open" class="w-16 h-16 text-gray-300 mx-auto mb-4"></i>
+                <p class="text-gray-500 text-lg">You haven't enrolled in any courses yet.</p>
+                <button onclick="showPage('courses')" class="mt-4 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                    Browse Courses
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Assistant Sidebar -->
+    <div id="aiAssistant" class="fixed right-0 top-16 bottom-0 w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-40">
+        <div class="h-full flex flex-col">
+            <div class="p-4 border-b border-gray-200 bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <i data-lucide="bot" class="w-5 h-5"></i>
+                        <h3 class="font-semibold">AI Study Assistant</h3>
+                    </div>
+                    <button onclick="toggleAIAssistant()" class="p-1 hover:bg-white hover:bg-opacity-20 rounded">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <p class="text-sm text-blue-100 mt-2">
+                    Ask questions about courses, programming, or get study help!
+                </p>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-4" id="chatMessages">
+                <div class="text-center py-8">
+                    <i data-lucide="bot" class="w-12 h-12 text-gray-300 mx-auto mb-4"></i>
+                    <p class="text-gray-500">
+                        Hi! I'm your AI study assistant. I can help you with:
+                    </p>
+                    <ul class="text-left text-sm text-gray-400 mt-4 space-y-2">
+                        <li>• Course recommendations</li>
+                        <li>• Programming concepts</li>
+                        <li>• Study tips and guidance</li>
+                        <li>• Career advice</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-gray-200">
+                <form onsubmit="sendAIMessage(event)" class="flex space-x-2">
+                    <input
+                        type="text"
+                        id="aiInput"
+                        placeholder="Ask me anything..."
+                        class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    <button
+                        type="submit"
+                        class="p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                    >
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </form>
+                <div class="mt-2 text-xs text-gray-500">
+                    Powered by AI • Responses are generated based on educational content
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating AI Button -->
+    <button onclick="toggleAIAssistant()" class="fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 z-30 flex items-center justify-center">
+        <i data-lucide="message-circle" class="w-6 h-6"></i>
+    </button>
+
+    <!-- Course Detail Modal -->
+    <div id="courseModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div id="courseDetail">
+                <!-- Course details will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold">E</span>
+                        </div>
+                        <span class="font-bold text-xl">EduLearn</span>
+                    </div>
+                    <p class="text-gray-400 mb-4">
+                        Empowering learners worldwide with quality education and cutting-edge technology. Your journey to mastery starts here.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i data-lucide="facebook" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i data-lucide="twitter" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i data-lucide="linkedin" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i data-lucide="instagram" class="w-5 h-5"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Platform</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" onclick="showPage('courses')" class="hover:text-white transition-colors">Browse Courses</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Teach on EduLearn</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Mobile App</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Help Center</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Community Forum</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Resources</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Learning Paths</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Career Guides</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Blog</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Success Stories</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Free Resources</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">About Us</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Careers</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Press</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Contact</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Partnerships</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Developer Credit -->
+            <div class="border-t border-gray-800 mt-8 pt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div class="text-gray-400 mb-4 md:mb-0">
+                        <p>&copy; 2026 EduLearn. All rights reserved.</p>
+                        <div class="flex space-x-4 mt-2 text-sm">
+                            <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                            <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+                            <a href="#" class="hover:text-white transition-colors">Cookie Policy</a>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-gray-400 text-sm mb-2">Proudly developed with ❤️ by</p>
+                        <p class="text-white font-semibold">Amulya R</p>
+                        <p class="text-gray-400 text-xs mt-1">Full Stack Developer | LMS Platform Creator</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Course data with real YouTube content
+        const courses = [
+            {
+                id: 1,
+                title: "Full Stack Web Development 2024",
+                category: "web",
+                description: "Complete web development with HTML, CSS, JavaScript, React, Node.js and MongoDB",
+                instructor: "John Smith",
+                rating: 4.8,
+                students: 15234,
+                price: 89.99,
+                image: "https://img.youtube.com/vi/kUMe1FH4CHE/maxresdefault.jpg",
+                duration: "42 hours",
+                level: "Beginner to Advanced",
+                videos: [
+                    { id: "v1", title: "HTML & CSS Fundamentals", youtubeId: "kUMe1FH4CHE", duration: "3:00:00" },
+                    { id: "v2", title: "JavaScript Essentials", youtubeId: "hdI2bqOjy3c", duration: "4:30:00" },
+                    { id: "v3", title: "React.js Complete Guide", youtubeId: "w7ejDZ8o_s8", duration: "6:00:00" },
+                    { id: "v4", title: "Node.js & Express", youtubeId: "Oe721u5tlM0", duration: "5:30:00" }
+                ]
+            },
+            {
+                id: 2,
+                title: "Python for Data Science",
+                category: "data",
+                description: "Complete Python bootcamp for data science, machine learning and AI",
+                instructor: "Dr. Sarah Johnson",
+                rating: 4.9,
+                students: 12345,
+                price: 99.99,
+                image: "https://img.youtube.com/vi/rfscVS0vtbw/maxresdefault.jpg",
+                duration: "38 hours",
+                level: "Intermediate",
+                videos: [
+                    { id: "v5", title: "Python Fundamentals", youtubeId: "rfscVS0vtbw", duration: "7:30:00" },
+                    { id: "v6", title: "NumPy and Pandas", youtubeId: "vmEHCJofslg", duration: "4:00:00" },
+                    { id: "v7", title: "Machine Learning Basics", youtubeId: "7EHnA8y14d0", duration: "5:00:00" }
+                ]
+            },
+            {
+                id: 3,
+                title: "UI/UX Design Masterclass",
+                category: "design",
+                description: "Complete UI/UX design course with Figma and design principles",
+                instructor: "Emily Chen",
+                rating: 4.7,
+                students: 8921,
+                price: 79.99,
+                image: "https://img.youtube.com/vi/04025I8JkqM/maxresdefault.jpg",
+                duration: "24 hours",
+                level: "Beginner",
+                videos: [
+                    { id: "v8", title: "Design Fundamentals", youtubeId: "04025I8JkqM", duration: "2:00:00" },
+                    { id: "v9", title: "Figma Complete Course", youtubeId: "FTFaQWZBqQ0", duration: "8:00:00" },
+                    { id: "v10", title: "Advanced Prototyping", youtubeId: "rTFAp_tTqkM", duration: "3:00:00" }
+                ]
+            },
+            {
+                id: 4,
+                title: "React Native Mobile Development",
+                category: "mobile",
+                description: "Build iOS and Android apps with React Native",
+                instructor: "Michael Brown",
+                rating: 4.6,
+                students: 6789,
+                price: 94.99,
+                image: "https://img.youtube.com/vi/0-S5a0e2ocQ/maxresdefault.jpg",
+                duration: "28 hours",
+                level: "Intermediate",
+                videos: [
+                    { id: "v11", title: "React Native Setup", youtubeId: "0-S5a0e2ocQ", duration: "2:30:00" },
+                    { id: "v12", title: "Building First App", youtubeId: "qSRrxpdMpVc", duration: "4:00:00" },
+                    { id: "v13", title: "Navigation & State", youtubeId: "5eF5X7p3a9Q", duration: "3:30:00" }
+                ]
+            },
+            {
+                id: 5,
+                title: "Docker & Kubernetes",
+                category: "web",
+                description: "Complete containerization and orchestration guide",
+                instructor: "David Wilson",
+                rating: 4.8,
+                students: 9234,
+                price: 84.99,
+                image: "https://img.youtube.com/vi/pXHI7iSgqQI/maxresdefault.jpg",
+                duration: "18 hours",
+                level: "Intermediate",
+                videos: [
+                    { id: "v14", title: "Docker Fundamentals", youtubeId: "pXHI7iSgqQI", duration: "3:00:00" },
+                    { id: "v15", title: "Kubernetes Basics", youtubeId: "s_o8dwzvJ9k", duration: "4:00:00" },
+                    { id: "v16", title: "Production Deployment", youtubeId: "X48uDVxW8JQ", duration: "2:30:00" }
+                ]
+            },
+            {
+                id: 6,
+                title: "SQL Database Mastery",
+                category: "data",
+                description: "Complete SQL course from basics to advanced queries",
+                instructor: "Lisa Anderson",
+                rating: 4.7,
+                students: 11567,
+                price: 69.99,
+                image: "https://img.youtube.com/vi/FR4QIeZaPeM/maxresdefault.jpg",
+                duration: "16 hours",
+                level: "Beginner to Intermediate",
+                videos: [
+                    { id: "v17", title: "SQL Fundamentals", youtubeId: "FR4QIeZaPeM", duration: "4:00:00" },
+                    { id: "v18", title: "Advanced Queries", youtubeId: "HXV3zeQKZGY", duration: "3:00:00" },
+                    { id: "v19", title: "Database Design", youtubeId: "JPyuH4a95Bk", duration: "2:30:00" }
+                ]
+            }
+        ];
+
+        // User data storage
+        let currentUser = null;
+        let enrolledCourses = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+            loadUserData();
+            renderCourses();
+        });
+
+        // User Authentication
+        function login(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Simple authentication (in real app, this would be server-side)
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                updateUserUI();
+                closeLoginModal();
+                showNotification('Welcome back, ' + user.name + '!', 'success');
+            } else {
+                showNotification('Invalid email or password', 'error');
+            }
+        }
+
+        function signup(event) {
+            event.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            
+            // Check if user already exists
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            if (users.find(u => u.email === email)) {
+                showNotification('User with this email already exists', 'error');
+                return;
+            }
+            
+            // Create new user
+            const newUser = { name, email, password, enrolledCourses: [] };
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            currentUser = newUser;
+            localStorage.setItem('currentUser', JSON.stringify(newUser));
+            updateUserUI();
+            closeSignupModal();
+            showNotification('Account created successfully!', 'success');
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateUserUI();
+            showPage('home');
+            showNotification('Logged out successfully', 'info');
+        }
+
+        function loadUserData() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateUserUI();
+            }
+        }
+
+        function updateUserUI() {
+            const authButtons = document.getElementById('authButtons');
+            const userProfile = document.getElementById('userProfile');
+            const myCoursesLink = document.getElementById('myCoursesLink');
+            
+            if (currentUser) {
+                authButtons.style.display = 'none';
+                userProfile.style.display = 'flex';
+                myCoursesLink.style.display = 'block';
+                document.getElementById('userName').textContent = currentUser.name;
+                document.getElementById('userInitial').textContent = currentUser.name.charAt(0).toUpperCase();
+                enrolledCourses = currentUser.enrolledCourses || [];
+            } else {
+                authButtons.style.display = 'flex';
+                userProfile.style.display = 'none';
+                myCoursesLink.style.display = 'none';
+                enrolledCourses = [];
+            }
+        }
+
+        // Page Navigation
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(page => page.classList.add('hidden'));
+            document.getElementById(pageName + 'Page').classList.remove('hidden');
+            
+            if (pageName === 'courses') {
+                renderAllCourses();
+            } else if (pageName === 'my-courses') {
+                renderEnrolledCourses();
+            }
+        }
+
+        // Course Rendering
+        function renderCourses() {
+            const container = document.getElementById('featuredCourses');
+            container.innerHTML = courses.slice(0, 3).map(course => createCourseCard(course)).join('');
+            lucide.createIcons();
+        }
+
+        function renderAllCourses() {
+            const container = document.getElementById('allCourses');
+            container.innerHTML = courses.map(course => createCourseCard(course)).join('');
+            lucide.createIcons();
+        }
+
+        function renderEnrolledCourses() {
+            const container = document.getElementById('enrolledCourses');
+            const noCoursesMessage = document.getElementById('noCoursesMessage');
+            
+            if (enrolledCourses.length === 0) {
+                container.innerHTML = '';
+                noCoursesMessage.classList.remove('hidden');
+            } else {
+                noCoursesMessage.classList.add('hidden');
+                const enrolledCourseData = courses.filter(course => enrolledCourses.includes(course.id));
+                container.innerHTML = enrolledCourseData.map(course => createEnrolledCourseCard(course)).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function createCourseCard(course) {
+            return `
+                <div class="course-card bg-white rounded-lg shadow-lg overflow-hidden cursor-pointer" onclick="showCourseDetail(${course.id})">
+                    <img src="${course.image}" alt="${course.title}" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">${course.category}</span>
+                            <span class="text-sm text-gray-500">${course.level}</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">${course.title}</h3>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2">${course.description}</p>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-current"></i>
+                                <span class="ml-1 text-sm font-semibold">${course.rating}</span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-500">
+                                <i data-lucide="users" class="w-4 h-4 mr-1"></i>
+                                ${course.students.toLocaleString()}
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-2xl font-bold text-gray-900">$${course.price}</span>
+                            </div>
+                            <button onclick="event.stopPropagation(); enrollCourse(${course.id})" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                                Enroll Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createEnrolledCourseCard(course) {
+            return `
+                <div class="course-card bg-white rounded-lg shadow-lg overflow-hidden cursor-pointer" onclick="showCourseDetail(${course.id})">
+                    <img src="${course.image}" alt="${course.title}" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Enrolled</span>
+                            <span class="text-sm text-gray-500">${course.level}</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">${course.title}</h3>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2">${course.description}</p>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-current"></i>
+                                <span class="ml-1 text-sm font-semibold">${course.rating}</span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-500">
+                                <i data-lucide="clock" class="w-4 h-4 mr-1"></i>
+                                ${course.duration}
+                            </div>
+                        </div>
+                        <button onclick="event.stopPropagation(); startLearning(${course.id})" class="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                            Start Learning
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Course Enrollment
+        function enrollCourse(courseId) {
+            if (!currentUser) {
+                showNotification('Please login to enroll in courses', 'error');
+                showLoginModal();
+                return;
+            }
+            
+            if (enrolledCourses.includes(courseId)) {
+                showNotification('You are already enrolled in this course', 'info');
+                return;
+            }
+            
+            enrolledCourses.push(courseId);
+            currentUser.enrolledCourses = enrolledCourses;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            // Update users array
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = users.findIndex(u => u.email === currentUser.email);
+            if (userIndex !== -1) {
+                users[userIndex].enrolledCourses = enrolledCourses;
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+            
+            showNotification('Successfully enrolled in course!', 'success');
+        }
+
+        // Course Detail
+        function showCourseDetail(courseId) {
+            const course = courses.find(c => c.id === courseId);
+            if (!course) return;
+            
+            const isEnrolled = currentUser && enrolledCourses.includes(courseId);
+            
+            document.getElementById('courseDetail').innerHTML = `
+                <div class="relative">
+                    <img src="${course.image}" alt="${course.title}" class="w-full h-64 object-cover">
+                    <button onclick="closeCourseModal()" class="absolute top-4 right-4 bg-white rounded-full p-2 shadow-lg">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+                <div class="p-8">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full">${course.category}</span>
+                        <span class="text-sm text-gray-500">${course.level}</span>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4">${course.title}</h2>
+                    <p class="text-gray-600 mb-6">${course.description}</p>
+                    
+                    <div class="grid md:grid-cols-3 gap-6 mb-8">
+                        <div class="flex items-center">
+                            <i data-lucide="star" class="w-5 h-5 text-yellow-500 fill-current mr-2"></i>
+                            <span class="font-semibold">${course.rating} Rating</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i data-lucide="users" class="w-5 h-5 text-gray-500 mr-2"></i>
+                            <span class="font-semibold">${course.students.toLocaleString()} Students</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i data-lucide="clock" class="w-5 h-5 text-gray-500 mr-2"></i>
+                            <span class="font-semibold">${course.duration}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h3 class="text-xl font-semibold mb-4">Course Content</h3>
+                        <div class="space-y-3">
+                            ${course.videos.map(video => `
+                                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                    <div class="flex items-center">
+                                        <i data-lucide="play-circle" class="w-5 h-5 text-blue-600 mr-3"></i>
+                                        <div>
+                                            <h4 class="font-semibold">${video.title}</h4>
+                                            <p class="text-sm text-gray-500">Duration: ${video.duration}</p>
+                                        </div>
+                                    </div>
+                                    ${isEnrolled ? `<button onclick="playVideo('${video.youtubeId}')" class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700">Watch</button>` : '<span class="text-gray-400">Enroll to access</span>'}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-3xl font-bold text-gray-900">$${course.price}</span>
+                        </div>
+                        ${isEnrolled ? 
+                            `<button onclick="startLearning(${course.id})" class="px-8 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">Continue Learning</button>` :
+                            `<button onclick="enrollCourse(${course.id}); closeCourseModal();" class="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">Enroll Now</button>`
+                        }
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('courseModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeCourseModal() {
+            document.getElementById('courseModal').classList.add('hidden');
+        }
+
+        // Video Player
+        function playVideo(youtubeId) {
+            closeCourseModal();
+            // Create a simple video player modal
+            const videoModal = document.createElement('div');
+            videoModal.className = 'fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50';
+            videoModal.innerHTML = `
+                <div class="bg-white rounded-lg p-4 max-w-4xl w-full mx-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">Video Player</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700">
+                            <i data-lucide="x" class="w-6 h-6"></i>
+                        </button>
+                    </div>
+                    <div class="aspect-w-16 aspect-h-9">
+                        <iframe src="https://www.youtube.com/embed/${youtubeId}" class="w-full h-96 rounded-lg" allowfullscreen></iframe>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(videoModal);
+            lucide.createIcons();
+        }
+
+        function startLearning(courseId) {
+            const course = courses.find(c => c.id === courseId);
+            if (course && course.videos.length > 0) {
+                playVideo(course.videos[0].youtubeId);
+            }
+        }
+
+        // Search and Filter
+        function searchCourses() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filteredCourses = courses.filter(course => 
+                course.title.toLowerCase().includes(searchTerm) ||
+                course.description.toLowerCase().includes(searchTerm) ||
+                course.category.toLowerCase().includes(searchTerm)
+            );
+            
+            const container = document.getElementById('featuredCourses');
+            if (filteredCourses.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 col-span-full">No courses found matching your search.</p>';
+            } else {
+                container.innerHTML = filteredCourses.map(course => createCourseCard(course)).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function filterCourses() {
+            const category = document.getElementById('categoryFilter').value;
+            const filteredCourses = category ? courses.filter(course => course.category === category) : courses;
+            
+            const container = document.getElementById('allCourses');
+            container.innerHTML = filteredCourses.map(course => createCourseCard(course)).join('');
+            lucide.createIcons();
+        }
+
+        function sortCourses() {
+            const sortBy = document.getElementById('sortFilter').value;
+            let sortedCourses = [...courses];
+            
+            switch(sortBy) {
+                case 'name':
+                    sortedCourses.sort((a, b) => a.title.localeCompare(b.title));
+                    break;
+                case 'rating':
+                    sortedCourses.sort((a, b) => b.rating - a.rating);
+                    break;
+                case 'students':
+                    sortedCourses.sort((a, b) => b.students - a.students);
+                    break;
+            }
+            
+            const container = document.getElementById('allCourses');
+            container.innerHTML = sortedCourses.map(course => createCourseCard(course)).join('');
+            lucide.createIcons();
+        }
+
+        // Modal Functions
+        function showLoginModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+        }
+
+        function showSignupModal() {
+            document.getElementById('signupModal').classList.remove('hidden');
+        }
+
+        function closeSignupModal() {
+            document.getElementById('signupModal').classList.add('hidden');
+        }
+
+        // AI Assistant Functions
+        let aiAssistantOpen = false;
+        let conversationHistory = [];
+
+        function toggleAIAssistant() {
+            const assistant = document.getElementById('aiAssistant');
+            aiAssistantOpen = !aiAssistantOpen;
+            
+            if (aiAssistantOpen) {
+                assistant.classList.remove('translate-x-full');
+                document.getElementById('aiInput').focus();
+            } else {
+                assistant.classList.add('translate-x-full');
+            }
+        }
+
+        function sendAIMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('aiInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addMessageToChat('user', message);
+            input.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Simulate AI response (in real app, this would call an AI API)
+            setTimeout(() => {
+                const response = generateAIResponse(message);
+                hideTypingIndicator();
+                addMessageToChat('assistant', response);
+            }, 1000 + Math.random() * 2000);
+        }
+
+        function addMessageToChat(role, message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex ${role === 'user' ? 'justify-end' : 'justify-start'} fade-in`;
+            
+            if (role === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="max-w-[80%] bg-blue-600 text-white rounded-lg p-3">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="max-w-[80%] bg-gray-100 text-gray-900 rounded-lg p-3">
+                        <div class="flex items-start space-x-2">
+                            <i data-lucide="bot" class="w-5 h-5 text-blue-600 mt-0.5"></i>
+                            <div>
+                                <p class="text-sm">${message}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Remove welcome message if it exists
+            const welcomeMessage = chatMessages.querySelector('.text-center.py-8');
+            if (welcomeMessage) {
+                welcomeMessage.remove();
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            lucide.createIcons();
+            
+            // Save to conversation history
+            conversationHistory.push({ role, message, timestamp: new Date().toISOString() });
+        }
+
+        function showTypingIndicator() {
+            const chatMessages = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typingIndicator';
+            typingDiv.className = 'flex justify-start';
+            typingDiv.innerHTML = `
+                <div class="bg-gray-100 rounded-lg p-3">
+                    <div class="flex items-center space-x-2">
+                        <i data-lucide="bot" class="w-5 h-5 text-blue-600"></i>
+                        <div class="flex space-x-1">
+                            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            lucide.createIcons();
+        }
+
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function generateAIResponse(userMessage) {
+            const message = userMessage.toLowerCase();
+            
+            // Course recommendations
+            if (message.includes('course') || message.includes('learn') || message.includes('recommend')) {
+                if (message.includes('web') || message.includes('javascript') || message.includes('html')) {
+                    return "I'd recommend our 'Full Stack Web Development 2024' course! It covers HTML, CSS, JavaScript, React, and Node.js. It's perfect for beginners and has over 15,000 students enrolled with a 4.8 rating.";
+                } else if (message.includes('python') || message.includes('data') || message.includes('science')) {
+                    return "The 'Python for Data Science' course would be perfect for you! You'll learn Python fundamentals, NumPy, Pandas, and machine learning basics. It's taught by Dr. Sarah Johnson and has a 4.9 rating.";
+                } else if (message.includes('design') || message.includes('figma') || message.includes('ux')) {
+                    return "Check out our 'UI/UX Design Masterclass'! You'll learn design principles and master Figma. It's great for beginners and includes real-world projects.";
+                } else {
+                    return "We have courses in Web Development, Data Science, UI/UX Design, and Mobile Development. What area interests you most? I can provide specific recommendations based on your goals.";
+                }
+            }
+            
+            // Programming help
+            if (message.includes('help') || message.includes('stuck') || message.includes('how to')) {
+                if (message.includes('javascript') || message.includes('js')) {
+                    return "JavaScript is fundamental to web development! Start with variables and functions, then move to DOM manipulation. Our 'JavaScript Essentials' module covers this thoroughly. What specific concept are you struggling with?";
+                } else if (message.includes('python')) {
+                    return "Python is great for beginners! Focus on understanding data types, loops, and functions first. Our Python course starts with the basics and gradually builds up to advanced topics.";
+                } else if (message.includes('react')) {
+                    return "React can be challenging at first! Make sure you understand JavaScript fundamentals first. Then learn components, props, and state. Our React course covers everything from setup to advanced patterns.";
+                } else {
+                    return "I'd be happy to help! Could you tell me which programming language or concept you're working with? That way I can provide more specific guidance.";
+                }
+            }
+            
+            // Study tips
+            if (message.includes('study') || message.includes('tips') || message.includes('learn better')) {
+                return "Here are some effective study tips: 1) Practice coding daily, even if just for 30 minutes. 2) Build projects as you learn. 3) Join study groups or online communities. 4) Take breaks to avoid burnout. 5) Review previous topics regularly. Would you like tips for a specific subject?";
+            }
+            
+            // Career advice
+            if (message.includes('career') || message.includes('job') || message.includes('salary')) {
+                return "Tech careers are booming! Web developers can start at $60-80k, data scientists at $80-120k, and UI/UX designers at $70-100k. The key is building a strong portfolio and continuously learning. What career path interests you?";
+            }
+            
+            // Technical questions
+            if (message.includes('what is') || message.includes('explain')) {
+                if (message.includes('html')) {
+                    return "HTML (HyperText Markup Language) is the foundation of web pages. It provides structure and content using tags like <h1> for headings, <p> for paragraphs, and <div> for containers.";
+                } else if (message.includes('css')) {
+                    return "CSS (Cascading Style Sheets) styles HTML elements. It controls colors, layout, fonts, and animations. Modern CSS includes Flexbox and Grid for powerful layouts.";
+                } else if (message.includes('react')) {
+                    return "React is a JavaScript library for building user interfaces. It uses components to create reusable UI elements and manages state efficiently. It's developed by Facebook and widely used in industry.";
+                } else {
+                    return "I can explain technical concepts! Could you specify what you'd like me to explain? For example, 'What is React?' or 'Explain CSS Grid'.";
+                }
+            }
+            
+            // Default responses
+            const defaultResponses = [
+                "That's a great question! Based on your interest, I'd recommend exploring our course catalog. Is there a specific technology or skill you're looking to develop?",
+                "I'm here to help you succeed! Whether you need course recommendations, programming help, or study advice, I've got you covered. What would you like to know?",
+                "Learning is a journey! What specific goal are you working towards? I can suggest the best path to get you there.",
+                "Great to see you're taking your learning seriously! Remember, consistent practice is key to mastering new skills. How can I support your learning journey?"
+            ];
+            
+            return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+        }
+
+        // Notification
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-20 right-4 px-6 py-3 rounded-lg shadow-lg z-50 fade-in ${
+                type === 'success' ? 'bg-green-500 text-white' :
+                type === 'error' ? 'bg-red-500 text-white' :
+                'bg-blue-500 text-white'
+            }`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
